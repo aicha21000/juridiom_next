@@ -2,16 +2,16 @@
 import React, { useEffect, useState } from "react";
 import Cookies from "js-cookie";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 
 import { useTheme } from "../context/ThemeContext";
 import useScrollToTop from "../hooks/useScrollToTop";
-import { ensureEssentialConsent } from "../utils/cookieUtils";
+import { ensureEssentialConsent, setCookieWithConsent } from "../utils/cookieUtils";
 import {
   calculateOrderPrice,
   formatEuros,
   DetailedPriceBreakdown,
   DOCUMENT_TYPES,
+  DocumentItemInput,
 } from "../utils/pricing";
 import {
   FaLock,
@@ -28,9 +28,24 @@ import {
   FaClock,
   FaStamp,
   FaInfoCircle,
+  FaPlus,
 } from "react-icons/fa";
 
+interface UploadedFile {
+  name: string;
+  url: string;
+  path: string;
+}
+
+interface CartDocumentEntry {
+  id?: string;
+  documentType: string;
+  numberOfPages: number;
+  files?: UploadedFile[];
+}
+
 interface CartItem {
+  items?: CartDocumentEntry[];
   numberOfPages: number;
   numberOfDocuments: number;
   deliveryMethod: string;
@@ -38,11 +53,7 @@ interface CartItem {
   legalization: string;
   totalPrice: number;
   comment?: string;
-  files?: Array<{
-    name: string;
-    url: string;
-    path: string;
-  }>;
+  files?: UploadedFile[];
   sessionId?: string;
   documentType?: string;
   urgency?: string;
@@ -51,7 +62,6 @@ interface CartItem {
 export default function Panier() {
   useScrollToTop();
   const { isDarkMode } = useTheme();
-  const router = useRouter();
 
   const [cart, setCart] = useState<CartItem[]>([]);
   const [isPlacingOrder, setIsPlacingOrder] = useState<boolean>(false);
@@ -61,22 +71,22 @@ export default function Panier() {
     ensureEssentialConsent();
 
     const loadCart = () => {
-      const cookieCart = Cookies.get("cart");
       const localStorageCart = localStorage.getItem("cart");
+      const cookieCart = Cookies.get("cart");
       let cartData = null;
 
-      if (cookieCart) {
-        try {
-          cartData = JSON.parse(cookieCart);
-        } catch (e) {
-          console.error("Erreur parsing cookie cart", e);
-        }
-      }
-      if (!cartData && localStorageCart) {
+      if (localStorageCart) {
         try {
           cartData = JSON.parse(localStorageCart);
         } catch (e) {
           console.error("Erreur parsing localStorage cart", e);
+        }
+      }
+      if (!cartData && cookieCart) {
+        try {
+          cartData = JSON.parse(cookieCart);
+        } catch (e) {
+          console.error("Erreur parsing cookie cart", e);
         }
       }
 
@@ -98,17 +108,88 @@ export default function Panier() {
 
   const item = cart[0];
 
+  // Normalisation des documents du panier (supporte multi-documents et ancien format)
+  const normalizedEntries: CartDocumentEntry[] = item
+    ? Array.isArray(item.items) && item.items.length > 0
+      ? item.items
+      : cart.length > 1
+        ? cart.map((c, idx) => ({
+            id: `legacy_${idx}`,
+            documentType: c.documentType || "autre",
+            numberOfPages: c.numberOfPages || 1,
+            files: c.files || [],
+          }))
+        : [
+            {
+              id: "single_0",
+              documentType: item.documentType || "autre",
+              numberOfPages: item.numberOfPages || 1,
+              files: item.files || [],
+            },
+          ]
+    : [];
+
+  const itemsForCalc: DocumentItemInput[] = normalizedEntries.map((entry) => ({
+    id: entry.id,
+    documentType: entry.documentType,
+    numberOfPages: entry.numberOfPages,
+  }));
+
   // Calcul certifié en temps réel
   const breakdown: DetailedPriceBreakdown | null = item
     ? calculateOrderPrice({
-        documentType: item.documentType,
-        numberOfPages: item.numberOfPages,
-        numberOfDocuments: item.numberOfDocuments,
+        items: itemsForCalc,
         deliveryMethod: item.deliveryMethod,
         legalization: item.legalization,
         urgency: item.urgency,
       })
     : null;
+
+  // Supprimer un document individuel de la commande
+  const removeDocumentFromCart = (docIndex: number) => {
+    if (!item) return;
+    if (normalizedEntries.length <= 1) {
+      clearCart();
+      return;
+    }
+
+    const updatedEntries = normalizedEntries.filter((_, i) => i !== docIndex);
+    const updatedBreakdown = calculateOrderPrice({
+      items: updatedEntries.map((e) => ({
+        id: e.id,
+        documentType: e.documentType,
+        numberOfPages: e.numberOfPages,
+      })),
+      deliveryMethod: item.deliveryMethod,
+      legalization: item.legalization,
+      urgency: item.urgency,
+    });
+
+    const allFiles = updatedEntries.flatMap((e) => e.files || []);
+    const updatedOrder: CartItem = {
+      ...item,
+      items: updatedEntries,
+      documentType: updatedBreakdown.documentType,
+      numberOfPages: updatedBreakdown.numberOfPages,
+      numberOfDocuments: updatedBreakdown.numberOfDocuments,
+      totalPrice: updatedBreakdown.totalPrice,
+      files: allFiles,
+    };
+
+    const nextCart = [updatedOrder];
+    setCart(nextCart);
+    localStorage.setItem("cart", JSON.stringify(nextCart));
+
+    const compactOrder: CartItem = {
+      ...updatedOrder,
+      items: updatedEntries.map((e) => ({
+        ...e,
+        files: (e.files || []).map((f) => ({ name: f.name, path: f.path, url: "" })),
+      })),
+      files: allFiles.map((f) => ({ name: f.name, path: f.path, url: "" })),
+    };
+    setCookieWithConsent("cart", JSON.stringify([compactOrder]), { expires: 7, path: "/" });
+  };
 
   // Lancement du paiement Stripe sécurisé
   const placeOrder = async () => {
@@ -186,7 +267,7 @@ export default function Panier() {
             </div>
             <h1 className="text-2xl font-bold mb-2">Votre commande est actuellement vide</h1>
             <p className="text-sm opacity-70 mb-8 max-w-md mx-auto leading-relaxed">
-              Vous n&apos;avez sélectionné aucun document pour le moment. Choisissez votre acte pour obtenir un devis transparent et débuter votre commande.
+              Vous n&apos;avez sélectionné aucun document pour le moment. Choisissez votre ou vos actes pour obtenir un devis transparent et débuter votre commande.
             </p>
 
             <Link
@@ -226,7 +307,7 @@ export default function Panier() {
             {/* Colonne Gauche : Détails de la prestation */}
             <div className="lg:col-span-7 space-y-6">
 
-              {/* Fiche descriptive du document */}
+              {/* Fiche descriptive des documents */}
               <div className={`p-6 sm:p-8 rounded-3xl border shadow-sm ${isDarkMode ? "bg-gray-900 border-gray-800" : "bg-white border-gray-200"}`}>
                 <div className="flex items-center justify-between pb-4 border-b border-gray-100 dark:border-gray-800 mb-5">
                   <div>
@@ -234,39 +315,99 @@ export default function Panier() {
                       Traduction Certifiée Conforme
                     </span>
                     <h1 className="text-xl sm:text-2xl font-black mt-0.5">
-                      {breakdown.documentName}
+                      {breakdown.items.length > 1
+                        ? `Dossier de ${breakdown.items.length} documents`
+                        : breakdown.documentName}
                     </h1>
                   </div>
                   <button
                     type="button"
                     onClick={clearCart}
                     className="text-xs text-gray-400 hover:text-red-500 flex items-center gap-1.5 transition-colors"
-                    title="Supprimer cette commande"
+                    title="Vider la commande"
                   >
                     <FaTrashAlt />
                     <span className="hidden sm:inline">Vider</span>
                   </button>
                 </div>
 
-                {/* Grille détaillée des caractéristiques */}
+                {/* Liste détaillée de chaque document */}
+                <div className="space-y-3 mb-5">
+                  {breakdown.items.map((docItem, idx) => {
+                    const entry = normalizedEntries[idx];
+                    const docMeta = DOCUMENT_TYPES.find((d) => d.id === docItem.documentType);
+                    const entryFiles =
+                      entry?.files && entry.files.length > 0
+                        ? entry.files
+                        : breakdown.items.length === 1
+                          ? item.files || []
+                          : [];
+
+                    return (
+                      <div
+                        key={entry?.id || idx}
+                        className={`p-4 rounded-2xl border text-xs space-y-2.5 ${
+                          isDarkMode
+                            ? "bg-gray-800/40 border-gray-800"
+                            : "bg-gray-50/70 border-gray-200"
+                        }`}
+                      >
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="flex items-center gap-2.5">
+                            <span className="text-lg">{docMeta?.icon || "📄"}</span>
+                            <div>
+                              <h2 className="font-bold text-sm text-gray-900 dark:text-white">
+                                {docItem.documentName}
+                              </h2>
+                              <p className="text-[11px] text-gray-500">
+                                {docItem.isFlatRate
+                                  ? "Forfait officiel (1 document) • 25,00 €"
+                                  : `${docItem.numberOfPages} page(s) • ${formatEuros(docItem.unitPricePerPage)} / page`}
+                              </p>
+                            </div>
+                          </div>
+
+                          <div className="flex items-center gap-3">
+                            <span className="font-extrabold text-sm text-[#ba1728] whitespace-nowrap">
+                              {formatEuros(docItem.translationPrice)}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => removeDocumentFromCart(idx)}
+                              className="text-gray-400 hover:text-red-500 p-1 transition-colors"
+                              title="Supprimer ce document"
+                              aria-label={`Supprimer ${docItem.documentName}`}
+                            >
+                              <FaTrashAlt className="text-xs" />
+                            </button>
+                          </div>
+                        </div>
+
+                        {entryFiles.length > 0 && (
+                          <div className="pt-2 border-t border-gray-200/70 dark:border-gray-700/60 space-y-1">
+                            {entryFiles.map((file, fileIdx) => (
+                              <div
+                                key={fileIdx}
+                                className={`flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[11px] ${
+                                  isDarkMode ? "bg-gray-900/60" : "bg-white"
+                                }`}
+                              >
+                                <FaCheckCircle className="text-emerald-500 flex-shrink-0" />
+                                <span className="truncate">{file.name}</span>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {/* Caractéristiques communes du dossier */}
                 <div className="space-y-3.5 text-xs">
                   <div className="flex justify-between py-1.5 border-b border-gray-100 dark:border-gray-800/60">
                     <span className="text-gray-500">Combinaison linguistique :</span>
                     <span className="font-bold">Arabe ⇄ Français (Assermentée)</span>
-                  </div>
-
-                  <div className="flex justify-between py-1.5 border-b border-gray-100 dark:border-gray-800/60">
-                    <span className="text-gray-500">Volume :</span>
-                    <span className="font-semibold">
-                      {breakdown.isFlatRate ? "Forfait officiel (1 document)" : `${breakdown.numberOfPages} page(s)`}
-                    </span>
-                  </div>
-
-                  <div className="flex justify-between py-1.5 border-b border-gray-100 dark:border-gray-800/60">
-                    <span className="text-gray-500">Tarif unitaire de base :</span>
-                    <span className="font-semibold">
-                      {breakdown.isFlatRate ? "25,00 € (Forfait)" : `${formatEuros(breakdown.unitPricePerPage)} / page`}
-                    </span>
                   </div>
 
                   <div className="flex justify-between py-1.5 border-b border-gray-100 dark:border-gray-800/60">
@@ -291,7 +432,10 @@ export default function Panier() {
                         <FaStamp className="text-[#8e8271]" />
                         <span>Formalité de légalisation :</span>
                       </span>
-                      <span className="font-semibold">{breakdown.legalizationName}</span>
+                      <span className="font-semibold">
+                        {breakdown.legalizationName}
+                        {breakdown.numberOfDocuments > 1 && ` (${breakdown.numberOfDocuments} doc.)`}
+                      </span>
                     </div>
                   )}
 
@@ -303,25 +447,11 @@ export default function Panier() {
                     <span className="font-bold break-all">{item.mailClient}</span>
                   </div>
 
-                  {/* Fichiers attachés */}
-                  <div className="pt-2">
-                    <span className="text-gray-500 block mb-2 font-medium">Fichiers transmis :</span>
-                    {item.files && item.files.length > 0 ? (
-                      <div className="space-y-1.5">
-                        {item.files.map((file, idx) => (
-                          <div
-                            key={idx}
-                            className={`flex items-center gap-2 p-2 rounded-lg ${isDarkMode ? "bg-gray-800/50" : "bg-gray-100"}`}
-                          >
-                            <FaCheckCircle className="text-emerald-500 flex-shrink-0" />
-                            <span className="truncate">{file.name}</span>
-                          </div>
-                        ))}
-                      </div>
-                    ) : (
+                  {(!item.files || item.files.length === 0) && (
+                    <div className="pt-1">
                       <span className="text-gray-400 italic">Aucun fichier joint à cette étape.</span>
-                    )}
-                  </div>
+                    </div>
+                  )}
 
                   {item.comment && (
                     <div className="pt-2">
@@ -333,7 +463,14 @@ export default function Panier() {
                   )}
                 </div>
 
-                <div className="mt-6 pt-4 border-t border-gray-100 dark:border-gray-800 flex justify-end">
+                <div className="mt-6 pt-4 border-t border-gray-100 dark:border-gray-800 flex flex-wrap items-center justify-between gap-3">
+                  <Link
+                    href="/services"
+                    className="text-xs text-gray-600 dark:text-gray-300 hover:text-[#ba1728] font-semibold flex items-center gap-1.5"
+                  >
+                    <FaPlus className="text-[10px]" />
+                    <span>Ajouter un autre document</span>
+                  </Link>
                   <Link
                     href="/services"
                     className="text-xs text-[#ba1728] hover:underline font-bold flex items-center gap-1.5"
@@ -382,10 +519,14 @@ export default function Panier() {
                 </h2>
 
                 <div className="space-y-3 text-xs">
-                  <div className="flex justify-between">
-                    <span className="text-gray-500">Montant de la traduction</span>
-                    <span className="font-bold">{formatEuros(breakdown.translationPrice)}</span>
-                  </div>
+                  {breakdown.items.map((docItem, idx) => (
+                    <div key={idx} className="flex justify-between gap-2">
+                      <span className="text-gray-500">
+                        {docItem.documentName} ({docItem.isFlatRate ? "Forfait" : `${docItem.numberOfPages} p.`})
+                      </span>
+                      <span className="font-bold whitespace-nowrap">{formatEuros(docItem.translationPrice)}</span>
+                    </div>
+                  ))}
 
                   {breakdown.volumeDiscount > 0 && (
                     <div className="flex justify-between text-emerald-600 dark:text-emerald-400 font-semibold">
@@ -403,7 +544,9 @@ export default function Panier() {
 
                   {breakdown.legalizationPrice > 0 && (
                     <div className="flex justify-between">
-                      <span className="text-gray-500">Formalité de légalisation</span>
+                      <span className="text-gray-500">
+                        Légalisation ({breakdown.numberOfDocuments} × {formatEuros(breakdown.legalizationUnitPrice)})
+                      </span>
                       <span className="font-medium">{formatEuros(breakdown.legalizationPrice)}</span>
                     </div>
                   )}

@@ -3,6 +3,7 @@ import Stripe from 'stripe';
 import { firebaseAdmin } from '@/lib/firebaseAdmin';
 import { cookies } from 'next/headers';
 import nodemailer from 'nodemailer';
+import { DOCUMENT_TYPES } from '@/utils/pricing';
 
 const stripe = new Stripe(process.env.STRIPE_PRIVATE || '');
 const transporter = nodemailer.createTransport({
@@ -79,9 +80,51 @@ export async function GET(req: Request) {
             const cookieStore = await cookies();
             const cartCookie = cookieStore.get('cart')?.value;
             const cartFromCookie = cartCookie ? JSON.parse(cartCookie) : [];
-            const files = cartFromCookie[0]?.files || [];
+
+            // Récupérer les fichiers depuis tous les items du cookie, sinon fallback sur temp_sessions
+            const cookieItem = cartFromCookie[0] || {};
+            const filesFromCookieItems = Array.isArray(cookieItem.items)
+              ? cookieItem.items.flatMap((it: any) => (Array.isArray(it.files) ? it.files : []))
+              : [];
+            let files: any[] = filesFromCookieItems.length > 0
+              ? filesFromCookieItems
+              : (cookieItem.files || []);
+
+            const clientSessionId = session.metadata?.clientSessionId;
+            if ((!files || files.length === 0) && clientSessionId) {
+              const tempSessionSnap = await firebaseAdmin.database().ref(`temp_sessions/${clientSessionId}`).once('value');
+              if (tempSessionSnap.exists() && Array.isArray(tempSessionSnap.val().files)) {
+                files = tempSessionSnap.val().files;
+              }
+            }
+
+            // Reconstruire la liste lisible des documents depuis metadata.items
+            let parsedMetaItems: Array<{ documentType: string; documentName: string; numberOfPages: number }> = [];
+            if (session.metadata?.items) {
+              try {
+                const compact = JSON.parse(session.metadata.items);
+                if (Array.isArray(compact)) {
+                  parsedMetaItems = compact.map((c: any) => {
+                    const docCfg = DOCUMENT_TYPES.find((d) => d.id === c.t);
+                    return {
+                      documentType: c.t || 'autre',
+                      documentName: docCfg?.name || c.t || 'Document',
+                      numberOfPages: Number(c.p) || 1,
+                    };
+                  });
+                }
+              } catch (e) {
+                console.error('Failed to parse metadata.items:', e);
+              }
+            }
+            const documentSummary: string =
+              cartData.documentSummary ||
+              (parsedMetaItems.length > 0
+                ? parsedMetaItems.map((it) => `${it.documentName} (${it.numberOfPages} p.)`).join(' + ')
+                : '');
 
             let fileLinksHtml = "";
+            const permanentFiles: Array<{ name: string; url: string; path: string }> = [];
 
             if (files && files.length > 0) {
                 const bucket = firebaseAdmin.storage().bucket();
@@ -90,9 +133,8 @@ export async function GET(req: Request) {
 
                 for (const fileInfo of files) {
                     try {
+                        if (!fileInfo.path) continue;
                         const tempFileRef = bucket.file(fileInfo.path);
-                        // Extract original name safer way
-                        // Format was: temp-files/TIMESTAMP_Filename
                         const originalName = fileInfo.name || fileInfo.path.split('/').pop()?.split('_').slice(1).join('_') || 'file';
                         const permanentFileName = `${orderFolder}/${Date.now()}_${originalName}`;
                         const permanentFileRef = bucket.file(permanentFileName);
@@ -102,6 +144,7 @@ export async function GET(req: Request) {
                             await tempFileRef.delete();
                             await permanentFileRef.makePublic();
                             const publicUrl = `https://storage.googleapis.com/${bucket.name}/${permanentFileName}`;
+                            permanentFiles.push({ name: originalName, url: publicUrl, path: permanentFileName });
                             fileLinksHtml += `<li><a href="${publicUrl}">${originalName}</a></li>`;
                         }
                     } catch (err) {
@@ -130,6 +173,7 @@ export async function GET(req: Request) {
                   <p>✅ Votre paiement a été validé.</p>
                   <h2 style="color:#2563eb;">📦 Détails :</h2>
                   <ul>
+                    ${documentSummary ? `<li>📑 Nature : ${documentSummary}</li>` : ''}
                     <li>📄 Pages : ${cartData.numberOfPages}</li>
                     <li>📂 Documents : ${cartData.numberOfDocuments}</li>
                     <li>🛠️ Type : ${LEGALIZATION_LABELS[cartData.legalization as string] || cartData.legalization || 'Standard'}</li>
@@ -159,6 +203,7 @@ export async function GET(req: Request) {
                 <p>Session Stripe: ${session.id}</p>
                 <h2>Détails:</h2>
                 <ul>
+                  ${documentSummary ? `<li>Nature: ${documentSummary}</li>` : ''}
                   <li>Pages: ${cartData.numberOfPages}</li>
                   <li>Documents: ${cartData.numberOfDocuments}</li>
                   <li>Commentaire: ${cartData.comment}</li>
@@ -184,18 +229,25 @@ export async function GET(req: Request) {
                     id: session.id,
                     orderNumber: shortOrderId,
                     mailClient: clientEmail || 'Non renseigné',
+                    documentType: cartData.documentType || 'autre',
+                    documentSummary: documentSummary || '',
+                    items: parsedMetaItems,
                     numberOfPages: cartData.numberOfPages || 0,
                     numberOfDocuments: cartData.numberOfDocuments || 0,
                     deliveryMethod: cartData.deliveryMethod || 'Non renseigné',
                     legalization: cartData.legalization || 'Standard',
+                    urgency: cartData.urgency || 'standard',
                     totalPrice: cartData.totalPrice || 0,
                     status: 'paid',
                     createdAt: new Date().toISOString(),
                     comment: cartData.comment || '',
-                    files: files.map((f: any) => ({
-                        name: f.name,
-                        url: f.url || `https://storage.googleapis.com/${firebaseAdmin.storage().bucket().name}/order-files/${session.id}/${f.name}`
-                    })),
+                    files: permanentFiles.length > 0
+                      ? permanentFiles
+                      : files.map((f: any) => ({
+                          name: f.name,
+                          url: f.url || '',
+                          path: f.path || ''
+                      })),
                     stripeSessionId: session.id
                     });
                 }

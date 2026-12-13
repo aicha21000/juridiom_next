@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import Stripe from 'stripe';
-import { calculateOrderPrice } from '../../../../utils/pricing';
+import { calculateOrderPrice, DocumentItemInput } from '../../../../utils/pricing';
 
 const stripe = new Stripe(process.env.STRIPE_PRIVATE || '');
 
@@ -14,32 +14,56 @@ export async function POST(req: Request) {
 
         const cartData = cart[0];
 
+        // Normalisation des documents de la commande (multi-documents ou legacy mono-document)
+        let itemsInput: DocumentItemInput[];
+        if (Array.isArray(cartData.items) && cartData.items.length > 0) {
+            itemsInput = cartData.items.map((it: any) => ({
+                id: it.id,
+                documentType: it.documentType,
+                numberOfPages: Number(it.numberOfPages) || 1,
+            }));
+        } else if (cart.length > 1) {
+            itemsInput = cart.map((entry: any) => ({
+                documentType: entry.documentType,
+                numberOfPages: Number(entry.numberOfPages) || 1,
+            }));
+        } else {
+            itemsInput = [
+                {
+                    documentType: cartData.documentType,
+                    numberOfPages: Number(cartData.numberOfPages) || 1,
+                },
+            ];
+        }
+
         // 🛡️ SÉCURITÉ SERVEUR : Recalcul strict et infalsifiable du montant officiel
         const breakdown = calculateOrderPrice({
-            documentType: cartData.documentType,
-            numberOfPages: Number(cartData.numberOfPages) || 1,
-            numberOfDocuments: Number(cartData.numberOfDocuments) || 1,
+            items: itemsInput,
+            numberOfDocuments: Array.isArray(cartData.items) && cartData.items.length > 0
+                ? cartData.items.length
+                : Number(cartData.numberOfDocuments) || itemsInput.length,
             deliveryMethod: cartData.deliveryMethod,
             legalization: cartData.legalization,
             urgency: cartData.urgency
         });
 
-        // Construction des line_items Stripe certifiés par le serveur
-        const lineItems: Stripe.Checkout.SessionCreateParams.LineItem[] = [
-            {
+        // Construction des line_items Stripe certifiés par le serveur (1 ligne par document)
+        const lineItems: Stripe.Checkout.SessionCreateParams.LineItem[] = breakdown.items.map((docItem, idx) => {
+            const prefix = breakdown.items.length > 1 ? `(${idx + 1}/${breakdown.items.length}) ` : '';
+            return {
                 price_data: {
                     currency: 'eur',
                     product_data: {
-                        name: `Traduction assermentée – ${breakdown.documentName}`,
-                        description: breakdown.isFlatRate
-                            ? `Forfait officiel (${breakdown.numberOfPages} page)`
-                            : `${breakdown.numberOfPages} page(s) à ${breakdown.unitPricePerPage} €/page (combinaison Arabe ⇄ Français)`
+                        name: `${prefix}Traduction assermentée – ${docItem.documentName}`,
+                        description: docItem.isFlatRate
+                            ? `Forfait officiel (Arabe ⇄ Français)`
+                            : `${docItem.numberOfPages} page(s) à ${docItem.unitPricePerPage} €/page (Arabe ⇄ Français)`
                     },
-                    unit_amount: Math.round(breakdown.translationPrice * 100)
+                    unit_amount: Math.round(docItem.translationPrice * 100)
                 },
                 quantity: 1
-            }
-        ];
+            };
+        });
 
         // Ligne de livraison si payante
         if (breakdown.deliveryPrice > 0) {
@@ -86,18 +110,45 @@ export async function POST(req: Request) {
             });
         }
 
-        const metadata = {
-            cart: JSON.stringify({
+        // Respect strict de la limite Stripe de 500 caractères par clé de metadata sans jamais tronquer un JSON valide
+        const compactItems: Array<{ t: string; p: number }> = [];
+        for (const it of breakdown.items) {
+            const candidate = JSON.stringify([...compactItems, { t: it.documentType, p: it.numberOfPages }]);
+            if (candidate.length <= 500) {
+                compactItems.push({ t: it.documentType, p: it.numberOfPages });
+            }
+        }
+        const compactItemsJson = JSON.stringify(compactItems);
+
+        let safeSummary = breakdown.documentSummary.slice(0, 120);
+        let safeComment = (cartData.comment || '').slice(0, 100);
+        const buildCartMeta = (summary: string, comment: string) =>
+            JSON.stringify({
                 numberOfPages: breakdown.numberOfPages,
                 numberOfDocuments: breakdown.numberOfDocuments,
                 deliveryMethod: breakdown.deliveryMethod,
-                mailClient: cartData.mailClient,
+                mailClient: (cartData.mailClient || '').slice(0, 100),
                 legalization: breakdown.legalization,
                 totalPrice: breakdown.totalPrice, // Montant certifié par le serveur
                 documentType: breakdown.documentType,
+                documentSummary: summary,
                 urgency: breakdown.urgency,
-                comment: cartData.comment || ''
-            }),
+                comment
+            });
+
+        let cartMetaJson = buildCartMeta(safeSummary, safeComment);
+        if (cartMetaJson.length > 500) {
+            safeComment = '';
+            cartMetaJson = buildCartMeta(safeSummary, safeComment);
+        }
+        if (cartMetaJson.length > 500) {
+            safeSummary = safeSummary.slice(0, 60);
+            cartMetaJson = buildCartMeta(safeSummary, safeComment);
+        }
+
+        const metadata: Record<string, string> = {
+            cart: cartMetaJson,
+            items: compactItemsJson,
             timestamp: Date.now().toString(),
             clientSessionId: cartData.sessionId || sessionId || ''
         };
@@ -114,7 +165,7 @@ export async function POST(req: Request) {
             metadata: metadata,
             payment_intent_data: {
                 metadata: metadata,
-                description: `Traduction assermentée – ${breakdown.documentName} (${breakdown.numberOfPages} p.) - ${cartData.mailClient || 'Client'}`
+                description: `Traduction assermentée – ${safeSummary} (${breakdown.numberOfPages} p.) - ${cartData.mailClient || 'Client'}`
             }
         });
 

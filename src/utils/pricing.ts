@@ -127,9 +127,28 @@ export const URGENCY_OPTIONS: UrgencyOption[] = [
   { id: "express", name: "Option Urgence Express", delayText: "< 12h / Jour même", description: "Prise en charge prioritaire immédiate", price: 15 },
 ];
 
-export interface CalculationParams {
+export interface DocumentItemInput {
+  id?: string;
   documentType?: string;
+  numberOfPages?: number;
+}
+
+export interface DocumentItemBreakdown {
+  id?: string;
+  documentType: string;
+  documentName: string;
   numberOfPages: number;
+  isFlatRate: boolean;
+  unitPricePerPage: number;
+  standardGrossPrice: number;
+  translationPrice: number;
+  volumeDiscount: number;
+}
+
+export interface CalculationParams {
+  items?: DocumentItemInput[];
+  documentType?: string;
+  numberOfPages?: number;
   numberOfDocuments?: number;
   deliveryMethod?: string;
   legalization?: string;
@@ -137,6 +156,9 @@ export interface CalculationParams {
 }
 
 export interface DetailedPriceBreakdown {
+  items: DocumentItemBreakdown[];
+  documentSummary: string;
+  totalPages: number;
   documentType: string;
   documentName: string;
   numberOfPages: number;
@@ -151,6 +173,7 @@ export interface DetailedPriceBreakdown {
   deliveryPrice: number;
   legalization: string;
   legalizationName: string;
+  legalizationUnitPrice: number;
   legalizationPrice: number;
   urgency: "standard" | "express";
   urgencyName: string;
@@ -159,17 +182,15 @@ export interface DetailedPriceBreakdown {
 }
 
 /**
- * Calcul officiel et centralisé du prix d'une traduction certifiée.
- * Utilisé à la fois côté client et côté serveur (API calculate-price & Stripe session).
+ * Calcul tarifaire pour un document individuel.
  */
-export function calculateOrderPrice(params: CalculationParams): DetailedPriceBreakdown {
-  const docTypeStr = params.documentType || "autre";
+export function calculateDocumentItemPrice(item: DocumentItemInput): DocumentItemBreakdown {
+  const docTypeStr = item.documentType || "autre";
   const matchedDoc = DOCUMENT_TYPES.find((d) => d.id === docTypeStr);
   const documentName = matchedDoc ? matchedDoc.name : "Document officiel";
   const isFlatRate = docTypeStr === "permis" || docTypeStr === "casier";
 
-  const numPages = Math.max(1, Math.round(Number(params.numberOfPages) || 1));
-  const numDocs = Math.max(1, Math.round(Number(params.numberOfDocuments) || 1));
+  const numPages = Math.max(1, Math.round(Number(item.numberOfPages) || 1));
 
   let unitPricePerPage = 30;
   let translationPrice = 30;
@@ -193,6 +214,42 @@ export function calculateOrderPrice(params: CalculationParams): DetailedPriceBre
     volumeDiscount = Math.max(0, standardGrossPrice - translationPrice);
   }
 
+  return {
+    id: item.id,
+    documentType: docTypeStr,
+    documentName,
+    numberOfPages: isFlatRate ? 1 : numPages,
+    isFlatRate,
+    unitPricePerPage,
+    standardGrossPrice,
+    translationPrice,
+    volumeDiscount,
+  };
+}
+
+/**
+ * Calcul officiel et centralisé du prix d'une traduction certifiée (mono ou multi-documents).
+ * Utilisé à la fois côté client et côté serveur (API calculate-price & Stripe session).
+ */
+export function calculateOrderPrice(params: CalculationParams): DetailedPriceBreakdown {
+  const hasItemsArray = Array.isArray(params.items) && params.items.length > 0;
+  const rawItems: DocumentItemInput[] = hasItemsArray
+    ? params.items!
+    : [{ documentType: params.documentType, numberOfPages: params.numberOfPages ?? 1 }];
+
+  const items = rawItems.map(calculateDocumentItemPrice);
+
+  const translationPrice = items.reduce((sum, it) => sum + it.translationPrice, 0);
+  const standardGrossPrice = items.reduce((sum, it) => sum + it.standardGrossPrice, 0);
+  const volumeDiscount = items.reduce((sum, it) => sum + it.volumeDiscount, 0);
+  const totalPages = items.reduce((sum, it) => sum + it.numberOfPages, 0);
+  const numDocs = hasItemsArray
+    ? items.length
+    : Math.max(1, Math.round(Number(params.numberOfDocuments) || 1));
+
+  const firstItem = items[0];
+  const documentSummary = items.map((it) => it.documentName).join(" + ");
+
   const deliveryMethod = params.deliveryMethod || "email";
   const matchedDelivery = DELIVERY_OPTIONS.find((d) => d.id === deliveryMethod) || DELIVERY_OPTIONS[0];
   const deliveryPrice = matchedDelivery.price;
@@ -212,12 +269,15 @@ export function calculateOrderPrice(params: CalculationParams): DetailedPriceBre
   const totalPrice = translationPrice + deliveryPrice + legalizationPrice + urgencyPrice;
 
   return {
-    documentType: docTypeStr,
-    documentName,
-    numberOfPages: isFlatRate ? 1 : numPages,
+    items,
+    documentSummary,
+    totalPages,
+    documentType: items.length === 1 ? firstItem.documentType : "multiple",
+    documentName: items.length === 1 ? firstItem.documentName : documentSummary,
+    numberOfPages: totalPages,
     numberOfDocuments: numDocs,
-    isFlatRate,
-    unitPricePerPage,
+    isFlatRate: items.length === 1 && firstItem.isFlatRate,
+    unitPricePerPage: firstItem.unitPricePerPage,
     standardGrossPrice,
     translationPrice,
     volumeDiscount,
@@ -226,6 +286,7 @@ export function calculateOrderPrice(params: CalculationParams): DetailedPriceBre
     deliveryPrice,
     legalization,
     legalizationName,
+    legalizationUnitPrice,
     legalizationPrice,
     urgency: urgencyId,
     urgencyName,

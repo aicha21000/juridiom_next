@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import Stripe from 'stripe';
 import { firebaseAdmin } from '@/lib/firebaseAdmin';
 import nodemailer from 'nodemailer';
+import { DOCUMENT_TYPES } from '@/utils/pricing';
 
 const stripe = new Stripe(process.env.STRIPE_PRIVATE || '');
 const endpointSecret = process.env.STRIPE_WEBHOOK_SECRET;
@@ -75,6 +76,30 @@ export async function POST(req: Request) {
             const shortOrderId = String(Date.now()).slice(-10);
             const clientEmail = cartData.mailClient || session.customer_details?.email || 'Non renseigné';
 
+            let parsedMetaItems: Array<{ documentType: string; documentName: string; numberOfPages: number }> = [];
+            if (session.metadata?.items) {
+                try {
+                    const compact = JSON.parse(session.metadata.items);
+                    if (Array.isArray(compact)) {
+                        parsedMetaItems = compact.map((c: any) => {
+                            const docCfg = DOCUMENT_TYPES.find((d) => d.id === c.t);
+                            return {
+                                documentType: c.t || 'autre',
+                                documentName: docCfg?.name || c.t || 'Document',
+                                numberOfPages: Number(c.p) || 1,
+                            };
+                        });
+                    }
+                } catch (e) {
+                    console.error('Webhook parse items error:', e);
+                }
+            }
+            const documentSummary: string =
+                cartData.documentSummary ||
+                (parsedMetaItems.length > 0
+                    ? parsedMetaItems.map((it) => `${it.documentName} (${it.numberOfPages} p.)`).join(' + ')
+                    : '');
+
             const clientSessionId = session.metadata?.clientSessionId;
             let finalFiles: any[] = [];
             let fileLinksHtml = "";
@@ -112,10 +137,14 @@ export async function POST(req: Request) {
                 id: session.id,
                 orderNumber: shortOrderId,
                 mailClient: clientEmail,
+                documentType: cartData.documentType || 'autre',
+                documentSummary: documentSummary || '',
+                items: parsedMetaItems,
                 numberOfPages: cartData.numberOfPages || 0,
                 numberOfDocuments: cartData.numberOfDocuments || 0,
                 deliveryMethod: cartData.deliveryMethod || 'Non renseigné',
                 legalization: cartData.legalization || 'Standard',
+                urgency: cartData.urgency || 'standard',
                 totalPrice: cartData.totalPrice || 0,
                 status: 'paid',
                 createdAt: new Date().toISOString(),
@@ -136,6 +165,7 @@ export async function POST(req: Request) {
                   <p>Session Stripe: ${session.id}</p>
                   <h2>Détails:</h2>
                   <ul>
+                    ${documentSummary ? `<li>Nature: ${documentSummary}</li>` : ''}
                     <li>Pages: ${cartData.numberOfPages}</li>
                     <li>Documents: ${cartData.numberOfDocuments}</li>
                     <li>Commentaire: ${cartData.comment}</li>
@@ -156,6 +186,7 @@ export async function POST(req: Request) {
                     <p>✅ Votre paiement a bien été validé.</p>
                     <h2 style="color:#2563eb;">📦 Détails :</h2>
                     <ul>
+                      ${documentSummary ? `<li>📑 Nature : ${documentSummary}</li>` : ''}
                       <li>📄 Pages : ${cartData.numberOfPages}</li>
                       <li>📂 Documents : ${cartData.numberOfDocuments}</li>
                       <li>🛠️ Type : ${LEGALIZATION_LABELS[cartData.legalization as string] || cartData.legalization || 'Standard'}</li>

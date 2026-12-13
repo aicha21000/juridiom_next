@@ -249,6 +249,11 @@ const AdminDashboard = () => {
                                         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 py-4 border-t border-b border-gray-50 dark:border-gray-700 mb-4">
                                             <div>
                                                 <span className="text-xs text-gray-400 block uppercase font-bold">Détails Service</span>
+                                                {order.documentSummary && (
+                                                    <p className="text-sm font-semibold text-gray-900 dark:text-white mb-0.5">
+                                                        {order.documentSummary}
+                                                    </p>
+                                                )}
                                                 <p className="text-sm dark:text-gray-300">{order.numberOfPages} pages / {order.numberOfDocuments} docs</p>
                                                 <p className="text-sm dark:text-gray-300">{LEGALIZATION_LABELS[order.legalization as string] || order.legalization}</p>
                                             </div>

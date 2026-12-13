@@ -16,10 +16,14 @@ export interface Order {
   orderNumber?: string;
   userId?: string;
   mailClient: string;
+  documentType?: string;
+  documentSummary?: string;
+  items?: Array<{ documentType: string; documentName?: string; numberOfPages: number }>;
   numberOfPages: number;
   numberOfDocuments: number;
   deliveryMethod: string;
   legalization: string;
+  urgency?: string;
   totalPrice: number;
   status: 'paid' | 'processing' | 'shipped' | 'completed' | 'cancelled';
   createdAt: string;

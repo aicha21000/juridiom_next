@@ -1,6 +1,5 @@
 import { NextResponse } from 'next/server';
 import { firebaseAdmin } from '@/lib/firebaseAdmin';
-import { cookies } from 'next/headers';
 
 export async function POST(req: Request) {
     try {
@@ -73,43 +72,10 @@ export async function POST(req: Request) {
             });
         }
 
-        // Handle cart cookie
-        const cookieStore = await cookies();
-        const cartValue = cookieStore.get('cart')?.value;
-        const cart = JSON.parse(cartValue || "[]");
-
-        if (cart.length === 0) {
-            cart.push({
-                files: fileUrls,
-                numberOfPages: 0,
-                numberOfDocuments: 0,
-                deliveryMethod: '',
-                mailClient: '',
-                legalization: '',
-                totalPrice: 0,
-                comment: ''
-            });
-        } else {
-            if (!cart[0].files) {
-                cart[0].files = [];
-            }
-            cart[0].files = [...(cart[0].files || []), ...fileUrls];
-        }
-
-        const response = NextResponse.json({
+        return NextResponse.json({
             message: `${files.length} fichiers uploadés avec succès !`,
-            fileUrls: fileUrls,
-            cart: cart
+            fileUrls: fileUrls
         });
-
-        response.cookies.set('cart', JSON.stringify(cart), {
-            httpOnly: true,
-            secure: process.env.NODE_ENV === 'production',
-            sameSite: 'none',
-            path: '/'
-        });
-
-        return response;
 
     } catch (error: any) {
         console.error("Erreur lors de l'upload vers Firebase:", error);
