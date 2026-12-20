@@ -14,7 +14,7 @@ const STATIC_QRS: Qr[] = [
   {
     _id: '1',
     question: 'Quelle est la différence entre une traduction simple et une traduction certifiée ?',
-    answer: 'Une traduction certifiée (ou assermentée) est réalisée par un expert judiciaire auprès d\'une Cour d\'Appel. Elle a une valeur officielle pour les administrations. Une traduction simple est destinée à un usage privé ou commercial non officiel.'
+    answer: 'Une traduction certifiée est réalisée par un expert judiciaire auprès d\'une Cour d\'Appel. Elle a une valeur officielle pour les administrations. Une traduction simple est destinée à un usage privé ou commercial non officiel.'
   },
   {
     _id: '2',

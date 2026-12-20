@@ -9,7 +9,7 @@ export const metadata: Metadata = {
     },
     openGraph: {
         title: "Traductrice Assermentée Arabe à Longvic (Grand Dijon) | Aicha Salhi",
-        description: "Bureau principal de traduction assermentée à Longvic, Grand Dijon. Réception de vos documents officiels sur rendez-vous.",
+        description: "Bureau principal de traduction certifiée par un traducteur assermenté à Longvic, Grand Dijon. Réception de vos documents officiels sur rendez-vous.",
         url: "https://traductionenarabe.fr/traducteur-assermente-longvic",
         locale: "fr_FR",
         type: "website",
@@ -123,7 +123,7 @@ export default function PageLongvic() {
                 <div className="max-w-5xl mx-auto px-6">
                     <h2 className="text-3xl font-bold mb-4 text-center">Traductions certifiées disponibles à Longvic</h2>
                     <p className="text-center text-gray-600 dark:text-gray-400 mb-10 max-w-2xl mx-auto">
-                        Tous les services de traduction assermentée sont disponibles depuis notre bureau de Longvic, au cœur du Grand Dijon.
+                        Tous les services de traduction certifiée par un traducteur assermenté sont disponibles depuis notre bureau de Longvic, au cœur du Grand Dijon.
                     </p>
                     <div className="grid md:grid-cols-2 gap-6">
                         {[
@@ -167,7 +167,7 @@ export default function PageLongvic() {
                         <div className="p-5 rounded-xl bg-gray-50 dark:bg-gray-800 border border-gray-100 dark:border-gray-700">
                             <p className="font-bold text-gray-900 dark:text-white mb-1">🕐 Horaires</p>
                             <p className="text-gray-700 dark:text-gray-300">Lundi – Vendredi : 9h – 18h<br />
-                            <span className="text-sm text-gray-500">Sur rendez-vous uniquement</span></p>
+                                <span className="text-sm text-gray-500">Sur rendez-vous uniquement</span></p>
                         </div>
                         <p className="text-sm text-gray-500 dark:text-gray-400">
                             ℹ️ Vous pouvez aussi déposer vos documents à notre{" "}
@@ -191,7 +191,7 @@ export default function PageLongvic() {
             <section className="bg-red-600 py-14 text-white text-center">
                 <div className="max-w-3xl mx-auto px-6">
                     <h2 className="text-3xl font-bold mb-4">Prenez rendez-vous à Longvic</h2>
-                    <p className="text-red-100 mb-8 text-lg">Déposez vos documents en main propre. Traduction assermentée sous 24 à 48h.</p>
+                    <p className="text-red-100 mb-8 text-lg">Déposez vos documents en main propre. Traduction certifiée par un traducteur assermenté sous 24 à 48h.</p>
                     <div className="flex flex-col sm:flex-row gap-4 justify-center">
                         <Link href="/services" className="px-8 py-4 bg-white text-red-600 font-bold rounded-full hover:bg-red-50 transition-all shadow-lg">
                             Demander un devis

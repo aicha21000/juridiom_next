@@ -3,6 +3,7 @@ title: "Légalisation et Apostille : Quelle différence ?"
 date: "2025-06-20"
 author: "Aicha Salhi"
 summary: "Comprendre les démarches de légalisation et d'apostille pour vos documents à l'international."
+category: "International"
 tags: ["Légalisation", "Apostille", "Démarches"]
 imageUrl: ""
 ---
@@ -22,7 +23,7 @@ C'est une procédure plus lourde pour les pays non signataires de la Convention 
 1. Une certification par le Ministère des Affaires Étrangères (MAE).
 2. Une légalisation par le consulat ou l'ambassade du pays de destination.
 
-### Traduction Assermentée
+### Traduction certifiée par un traducteur assermenté
 
 Dans la plupart des cas, si votre document doit être légalisé ou apostillé, la traduction doit l'être aussi. Il est crucial de vérifier l'ordre des démarches : faut-il traduire avant ou après la légalisation ? Cela dépend des pays.
 

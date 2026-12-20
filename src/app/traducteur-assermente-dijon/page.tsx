@@ -90,7 +90,7 @@ export default function PageDijon() {
                 <div className="grid md:grid-cols-3 gap-6">
                     {[
                         { title: "Documents d'état civil", desc: "Actes de naissance, actes de mariage, livrets de famille, certificats de nationalité – traduits et certifiés pour les préfectures et consulats.", icon: "📄" },
-                        { title: "Documents judiciaires", desc: "Jugements, décisions de justice, extrait de casier judiciaire, procurations notariales – traduction assermentée à valeur officielle.", icon: "⚖️" },
+                        { title: "Documents judiciaires", desc: "Jugements, décisions de justice, extrait de casier judiciaire, procurations notariales – traduction e à valeur officielle.", icon: "⚖️" },
                         { title: "Diplômes & formations", desc: "Diplômes universitaires, relevés de notes, certifications professionnelles pour demandes d'équivalence ou de visa.", icon: "🎓" },
                         { title: "Documents d'entreprise", desc: "Statuts, bilans, contrats commerciaux, procès-verbaux pour vos démarches professionnelles en France ou à l'étranger.", icon: "🏢" },
                         { title: "Légalisation & apostille", desc: "Accompagnement complet pour la légalisation et l'apostille de vos documents auprès des autorités compétentes.", icon: "🔏" },
@@ -203,7 +203,7 @@ export default function PageDijon() {
             {/* CTA final */}
             <section className="bg-red-600 py-14 text-white text-center">
                 <div className="max-w-3xl mx-auto px-6">
-                    <h2 className="text-3xl font-bold mb-4">Besoin d'une traduction assermentée à Dijon ?</h2>
+                    <h2 className="text-3xl font-bold mb-4">Besoin d'une traduction certifiée par un traducteur assermenté à Dijon ?</h2>
                     <p className="text-red-100 mb-8 text-lg">Obtenez un devis gratuit en 5 minutes. Traitement sous 24 à 48h.</p>
                     <div className="flex flex-col sm:flex-row gap-4 justify-center">
                         <Link href="/services" className="px-8 py-4 bg-white text-red-600 font-bold rounded-full hover:bg-red-50 transition-all shadow-lg">

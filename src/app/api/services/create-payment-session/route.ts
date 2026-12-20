@@ -54,7 +54,7 @@ export async function POST(req: Request) {
                 price_data: {
                     currency: 'eur',
                     product_data: {
-                        name: `${prefix}Traduction assermentée – ${docItem.documentName}`,
+                        name: `${prefix}Traduction certifiée par un traducteur assermenté – ${docItem.documentName}`,
                         description: docItem.isFlatRate
                             ? `Forfait officiel (Arabe ⇄ Français)`
                             : `${docItem.numberOfPages} page(s) à ${docItem.unitPricePerPage} €/page (Arabe ⇄ Français)`
@@ -165,7 +165,7 @@ export async function POST(req: Request) {
             metadata: metadata,
             payment_intent_data: {
                 metadata: metadata,
-                description: `Traduction assermentée – ${safeSummary} (${breakdown.numberOfPages} p.) - ${cartData.mailClient || 'Client'}`
+                description: `Traduction certifiée par un traducteur assermenté – ${safeSummary} (${breakdown.numberOfPages} p.) - ${cartData.mailClient || 'Client'}`
             }
         });
 

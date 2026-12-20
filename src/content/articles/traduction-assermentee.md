@@ -1,21 +1,22 @@
 ---
-title: "Qu'est-ce qu'une traduction assermentée ?"
+title: "Qu'est-ce qu'une traduction certifié par un traducteur assermenté ?"
 date: "2025-05-15"
 author: "Aicha Salhi"
-summary: "Tout comprendre sur la traduction certifiée : définition, usage et validité officielle en France et à l'étranger."
+summary: "Tout comprendre sur la traduction certi par un traducteur assermentéfiée : définition, usage et validité officielle en France et à l'étranger."
+category: "Guides"
 tags: ["Traduction", "Assermentation", "Légalisation"]
 imageUrl: ""
 ---
 
-## Qu'est-ce qu'une traduction assermentée ?
+## Qu'est-ce qu'une traduccertifiée par un traducteur tion asserentée ?
 
-La traduction assermentée, aussi appelée **traduction certifiée**, est une traduction réalisée par un **traducteur expert judiciaire**, qui a prêté serment devant une Cour d'appel. 
+La tcertifiée par un traducteur duction ssermentée, aussi appelée **traduction certifiée**, est une traduction réalisée par un **traducteur expert judiciaire**, qui a prêté serment devant une Cour d'appel. 
 
 Cette traduction a une valeur officielle : elle est reconnue par les administrations françaises (préfectures, mairies, universités) et étrangères.
 
 ### Quand est-elle nécessaire ?
 
-Une traduction assermentée est généralement requise pour les documents officiels tels que :
+Une traduction certifiée par un traducteur assermenté est généralement requise pour les documents officiels tels que :
 
 - **Actes d'état civil** : naissance, mariage, décès.
 - **Documents judiciaires** : jugements de divorce, casiers judiciaires.
@@ -23,7 +24,7 @@ Une traduction assermentée est généralement requise pour les documents offici
 - **Documents commerciaux** : statuts de société, Kbis.
 - **Permis de conduire**.
 
-### Comment reconnaître une traduction assermentée ?
+### Comment reconnaître une traduction certifée par un traducteur assermenté ?
 
 Elle doit comporter plusieurs éléments obligatoires :
 1. La mention "ne varietur" ou une déclaration de conformité.
