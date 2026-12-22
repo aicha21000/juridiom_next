@@ -361,7 +361,7 @@ export default function Panier() {
                               </h2>
                               <p className="text-[11px] text-gray-500">
                                 {docItem.isFlatRate
-                                  ? "Forfait officiel (1 document) • 25,00 €"
+                                  ? `Forfait officiel (1 document) • ${formatEuros(docItem.translationPrice)}`
                                   : `${docItem.numberOfPages} page(s) • ${formatEuros(docItem.unitPricePerPage)} / page`}
                               </p>
                             </div>

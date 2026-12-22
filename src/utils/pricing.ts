@@ -5,10 +5,20 @@ export type DocumentTypeId =
   | "acte_naissance"
   | "acte_mariage"
   | "acte_deces"
-  | "jugement_divorce"
-  | "permis"
   | "casier"
+  | "permis"
+  | "capacite_permis"
+  | "carte_identite"
+  | "passeport"
   | "diplome"
+  | "releve_notes"
+  | "livret_famille"
+  | "jugement_divorce"
+  | "acte_divorce"
+  | "attestation_administrative"
+  | "certificat_residence"
+  | "certificat_celibat"
+  | "certificat_coutume"
   | "autre";
 
 export interface DocumentTypeOption {
@@ -17,6 +27,7 @@ export interface DocumentTypeOption {
   category: "civil" | "judiciaire" | "administratif" | "autre";
   description: string;
   icon: string;
+  basePrice: number;
   isFlatRate?: boolean;
   flatPrice?: number;
 }
@@ -28,13 +39,15 @@ export const DOCUMENT_TYPES: DocumentTypeOption[] = [
     category: "civil",
     description: "Copie intégrale ou extrait pour préfecture, nationalité, mariage",
     icon: "📜",
+    basePrice: 30,
   },
   {
     id: "acte_mariage",
     name: "Acte de mariage",
     category: "civil",
-    description: "Livret de famille, certificat de mariage, transcription",
+    description: "Certificat de mariage, transcription et démarches familiales",
     icon: "💍",
+    basePrice: 35,
   },
   {
     id: "acte_deces",
@@ -42,22 +55,7 @@ export const DOCUMENT_TYPES: DocumentTypeOption[] = [
     category: "civil",
     description: "Certificat de décès pour successions, assurances et consulats",
     icon: "🕊️",
-  },
-  {
-    id: "jugement_divorce",
-    name: "Jugement de divorce",
-    category: "judiciaire",
-    description: "Décision judiciaire, ordonnance, kafala, acte notarié",
-    icon: "⚖️",
-  },
-  {
-    id: "permis",
-    name: "Permis de conduire",
-    category: "administratif",
-    description: "Échange de permis étranger auprès de l'ANTS et des préfectures",
-    icon: "🚗",
-    isFlatRate: true,
-    flatPrice: 25,
+    basePrice: 30,
   },
   {
     id: "casier",
@@ -65,22 +63,125 @@ export const DOCUMENT_TYPES: DocumentTypeOption[] = [
     category: "judiciaire",
     description: "Bulletin officiel pour titre de séjour, naturalisation ou emploi",
     icon: "🏛️",
+    basePrice: 25,
     isFlatRate: true,
     flatPrice: 25,
   },
   {
+    id: "permis",
+    name: "Permis de conduire",
+    category: "administratif",
+    description: "Échange de permis étranger auprès de l'ANTS et des préfectures",
+    icon: "🚗",
+    basePrice: 35,
+    isFlatRate: true,
+    flatPrice: 35,
+  },
+  {
+    id: "capacite_permis",
+    name: "Capacité de permis de conduire",
+    category: "administratif",
+    description: "Attestation d'authenticité ou de capacité de permis de conduire (ANTS)",
+    icon: "📋",
+    basePrice: 30,
+    isFlatRate: true,
+    flatPrice: 30,
+  },
+  {
+    id: "carte_identite",
+    name: "Carte d'identité",
+    category: "administratif",
+    description: "Pièce d'identité nationale recto-verso pour dossiers administratifs",
+    icon: "🪪",
+    basePrice: 30,
+  },
+  {
+    id: "passeport",
+    name: "Passeport",
+    category: "administratif",
+    description: "Page d'identité du passeport pour visas, préfecture et banques",
+    icon: "🛂",
+    basePrice: 30,
+  },
+  {
     id: "diplome",
-    name: "Diplôme & Relevé de notes",
+    name: "Diplôme",
     category: "administratif",
     description: "Baccalauréat, licence, master, équivalences et ordres professionnels",
     icon: "🎓",
+    basePrice: 40,
+  },
+  {
+    id: "releve_notes",
+    name: "Relevé de notes",
+    category: "administratif",
+    description: "Relevés scolaires ou universitaires pour Campus France et universités",
+    icon: "📊",
+    basePrice: 45,
+  },
+  {
+    id: "livret_famille",
+    name: "Livret de famille",
+    category: "civil",
+    description: "Traduction officielle du livret de famille pour CAF, mairie ou consulat",
+    icon: "👨‍👩‍👧‍👦",
+    basePrice: 50,
+  },
+  {
+    id: "jugement_divorce",
+    name: "Jugement de divorce",
+    category: "judiciaire",
+    description: "Décision judiciaire, ordonnance, transcription de divorce",
+    icon: "⚖️",
+    basePrice: 30,
+  },
+  {
+    id: "acte_divorce",
+    name: "Acte de divorce",
+    category: "civil",
+    description: "Acte officiel de dissolution du mariage pour état civil ou consulat",
+    icon: "📑",
+    basePrice: 35,
+  },
+  {
+    id: "attestation_administrative",
+    name: "Attestation administrative",
+    category: "administratif",
+    description: "Attestation officielle délivrée par une administration ou autorité",
+    icon: "📄",
+    basePrice: 35,
+  },
+  {
+    id: "certificat_residence",
+    name: "Certificat de résidence",
+    category: "administratif",
+    description: "Justificatif officiel de domicile ou de résidence",
+    icon: "🏠",
+    basePrice: 35,
+  },
+  {
+    id: "certificat_celibat",
+    name: "Certificat de célibat",
+    category: "civil",
+    description: "Attestation de célibat ou de non-remariage pour dossier de mariage",
+    icon: "📝",
+    basePrice: 35,
+  },
+  {
+    id: "certificat_coutume",
+    name: "Certificat de coutume",
+    category: "judiciaire",
+    description: "Certificat de coutume pour mariage, succession ou démarches en mairie",
+    icon: "📘",
+    basePrice: 35,
   },
   {
     id: "autre",
     name: "Autre document",
     category: "autre",
-    description: "Attestation, contrat, relevé bancaire, certificat médical",
-    icon: "📄",
+    description: "Contrat, relevé bancaire, certificat médical ou autre pièce officielle",
+    icon: "📁",
+    basePrice: 30,
   },
 ];
 
@@ -188,27 +289,28 @@ export function calculateDocumentItemPrice(item: DocumentItemInput): DocumentIte
   const docTypeStr = item.documentType || "autre";
   const matchedDoc = DOCUMENT_TYPES.find((d) => d.id === docTypeStr);
   const documentName = matchedDoc ? matchedDoc.name : "Document officiel";
-  const isFlatRate = docTypeStr === "permis" || docTypeStr === "casier";
+  const isFlatRate = Boolean(matchedDoc?.isFlatRate);
+  const basePrice = matchedDoc?.flatPrice ?? matchedDoc?.basePrice ?? 30;
 
   const numPages = Math.max(1, Math.round(Number(item.numberOfPages) || 1));
 
-  let unitPricePerPage = 30;
-  let translationPrice = 30;
-  let standardGrossPrice = 30 * numPages;
+  let unitPricePerPage = basePrice;
+  let translationPrice = basePrice;
+  let standardGrossPrice = basePrice * numPages;
   let volumeDiscount = 0;
 
   if (isFlatRate) {
-    unitPricePerPage = 25;
-    translationPrice = 25; // Forfait fixe officiel de 25 €
-    standardGrossPrice = 25;
+    unitPricePerPage = basePrice;
+    translationPrice = basePrice;
+    standardGrossPrice = basePrice;
     volumeDiscount = 0;
   } else {
     if (numPages >= 10) {
-      unitPricePerPage = 20;
+      unitPricePerPage = Math.max(15, basePrice - 10);
     } else if (numPages >= 3) {
-      unitPricePerPage = 25;
+      unitPricePerPage = Math.max(20, basePrice - 5);
     } else {
-      unitPricePerPage = 30;
+      unitPricePerPage = basePrice;
     }
     translationPrice = unitPricePerPage * numPages;
     volumeDiscount = Math.max(0, standardGrossPrice - translationPrice);

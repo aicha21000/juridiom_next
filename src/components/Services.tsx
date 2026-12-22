@@ -626,27 +626,52 @@ function ServicesContent() {
                       >
                         <div>
                           <div className="flex items-center justify-between gap-2 mb-2">
-                            <div className="flex items-center gap-2.5">
+                            <div className="flex items-center gap-2.5 min-w-0">
                               <span className="text-lg">{doc.icon}</span>
                               <h3 className="font-bold text-sm text-gray-900 dark:text-gray-100">
                                 {doc.name}
                               </h3>
                             </div>
-                            <span
-                              className={`w-5 h-5 rounded-md flex items-center justify-center text-[10px] border transition-colors flex-shrink-0 ${
-                                isSelected
-                                  ? "bg-[#ba1728] border-[#ba1728] text-white"
-                                  : isDarkMode
-                                    ? "border-gray-700 bg-gray-800/40"
-                                    : "border-gray-300 bg-white"
-                              }`}
-                            >
-                              {isSelected && <FaCheck />}
-                            </span>
+                            <div className="flex items-center gap-2 flex-shrink-0">
+                              <span className="text-xs font-bold text-[#ba1728] whitespace-nowrap">
+                                {formatEuros(doc.flatPrice ?? doc.basePrice, false)}
+                              </span>
+                              <span
+                                className={`w-5 h-5 rounded-md flex items-center justify-center text-[10px] border transition-colors ${
+                                  isSelected
+                                    ? "bg-[#ba1728] border-[#ba1728] text-white"
+                                    : isDarkMode
+                                      ? "border-gray-700 bg-gray-800/40"
+                                      : "border-gray-300 bg-white"
+                                }`}
+                              >
+                                {isSelected && <FaCheck />}
+                              </span>
+                            </div>
                           </div>
                           <p className="text-xs opacity-70 leading-relaxed">
                             {doc.description}
                           </p>
+                          {doc.id === "permis" && isSelected && (
+                            <label
+                              onClick={(e) => e.stopPropagation()}
+                              onKeyDown={(e) => e.stopPropagation()}
+                              className={`mt-3 pt-2.5 border-t flex items-center justify-between gap-2 cursor-pointer text-xs ${
+                                isDarkMode ? "border-gray-800 text-gray-200" : "border-red-100 text-gray-800"
+                              }`}
+                            >
+                              <span className="flex items-center gap-2 font-medium">
+                                <input
+                                  type="checkbox"
+                                  checked={documents.some((d) => d.documentType === "capacite_permis")}
+                                  onChange={() => toggleDocumentSelection("capacite_permis")}
+                                  className="w-4 h-4 accent-[#ba1728] rounded cursor-pointer"
+                                />
+                                <span>Inclure la capacité de permis de conduire</span>
+                              </span>
+                              <span className="font-bold text-[#ba1728] whitespace-nowrap">+30 €</span>
+                            </label>
+                          )}
                           {countForType > 1 && (
                             <span className="inline-block mt-2 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-red-100 dark:bg-red-950/60 text-[#ba1728]">
                               {countForType} exemplaires sélectionnés
@@ -897,7 +922,7 @@ function ServicesContent() {
                             </label>
                             <p className="text-[11px] opacity-60">
                               {docConfig.isFlatRate
-                                ? "Forfait officiel de 25 € applicable pour ce type de document."
+                                ? `Forfait officiel de ${formatEuros(docConfig.flatPrice ?? itemPrice.translationPrice, false)} applicable pour ce type de document.`
                                 : "Tarif dégressif calculé automatiquement dès 3 pages."}
                             </p>
                           </div>
@@ -939,6 +964,25 @@ function ServicesContent() {
                             </button>
                           </div>
                         </div>
+
+                        {docEntry.documentType === "permis" && (
+                          <label
+                            className={`pt-3 border-t flex items-center justify-between gap-2 cursor-pointer text-xs ${
+                              isDarkMode ? "border-gray-800 text-gray-200" : "border-gray-200/70 text-gray-800"
+                            }`}
+                          >
+                            <span className="flex items-center gap-2 font-medium">
+                              <input
+                                type="checkbox"
+                                checked={documents.some((d) => d.documentType === "capacite_permis")}
+                                onChange={() => toggleDocumentSelection("capacite_permis")}
+                                className="w-4 h-4 accent-[#ba1728] rounded cursor-pointer"
+                              />
+                              <span>Inclure également la capacité de permis de conduire</span>
+                            </span>
+                            <span className="font-bold text-[#ba1728] whitespace-nowrap">+30 €</span>
+                          </label>
+                        )}
                       </div>
                     );
                   })}
