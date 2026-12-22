@@ -1,5 +1,5 @@
 ---
-title: "Qu'est-ce qu'une traduction certifié par un traducteur assermenté ?"
+title: "Qu'est-ce qu'une traduction certifiée par un traducteur assermenté ?"
 date: "2025-05-15"
 author: "Aicha Salhi"
 summary: "Tout comprendre sur la traduction certi par un traducteur assermentéfiée : définition, usage et validité officielle en France et à l'étranger."
