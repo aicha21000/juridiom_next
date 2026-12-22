@@ -5,7 +5,7 @@ author: "Aicha Salhi"
 summary: "Actes d’état civil, diplômes et documents professionnels : préparez vos documents français pour une utilisation aux Émirats arabes unis."
 category: "International"
 tags: ["Émirats arabes unis", "Dubaï", "Abou Dhabi", "Traduction", "Attestation"]
-imageUrl: ""
+imageUrl: "/images/blog/documents-emirats-arabes-unis.jpg"
 ---
 
 Vous préparez une expatriation, un contrat de travail, des études, un mariage ou une démarche professionnelle aux **Émirats arabes unis** (Dubaï, Abou Dhabi, Charjah…) ? Vos documents français peuvent devoir être traduits et faire l’objet de formalités d’authentification avant d’être acceptés par une administration, un employeur ou un établissement local.

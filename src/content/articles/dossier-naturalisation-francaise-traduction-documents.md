@@ -5,7 +5,7 @@ author: "Aicha Salhi"
 summary: "Actes d’état civil, documents familiaux et justificatifs étrangers : préparez les traductions françaises nécessaires à votre dossier de naturalisation."
 category: "État civil"
 tags: ["Naturalisation", "Nationalité française", "Acte de naissance", "Traduction assermentée"]
-imageUrl: ""
+imageUrl: "/images/blog/naturalisation-francaise.jpg"
 ---
 
 Vous préparez une demande de nationalité française et certains de vos documents sont rédigés en arabe ? Les justificatifs étrangers doivent être présentés dans les conditions fixées par l’administration, avec une traduction en français lorsque celle-ci est exigée.

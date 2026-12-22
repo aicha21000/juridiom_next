@@ -5,7 +5,7 @@ author: "Aicha Salhi"
 summary: "Permis de conduire délivré à l’étranger et rédigé en arabe : conditions de traduction, documents à préparer et points à vérifier avant une demande d’échange."
 category: "Administratif"
 tags: ["Permis de conduire", "France Titres", "ANTS", "Traduction assermentée"]
-imageUrl: ""
+imageUrl: "/images/blog/echange-permis-conduire.jpg"
 ---
 
 Vous êtes titulaire d’un permis de conduire délivré à l’étranger et souhaitez l’échanger contre un permis français ? La demande se fait en ligne auprès de **France Titres (ANTS)**. Lorsque le permis n’est pas rédigé en français, une traduction officielle peut être exigée.

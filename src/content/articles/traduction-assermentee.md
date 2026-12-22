@@ -5,7 +5,7 @@ author: "Aicha Salhi"
 summary: "Définition, valeur et limites d’une traduction certifiée par un traducteur assermenté : ce qu’il faut savoir avant de transmettre un document officiel."
 category: "Guides"
 tags: ["Traduction assermentée", "Traducteur expert judiciaire", "Documents officiels", "Arabe français"]
-imageUrl: ""
+imageUrl: "/images/blog/traduction-assermentee.jpg"
 ---
 
 Une **traduction certifiée par un traducteur assermenté** est une traduction réalisée par un professionnel inscrit sur une liste officielle d’experts judiciaires ou habilité selon les règles applicables. En France, les experts traducteurs sont notamment inscrits sur les listes établies auprès des cours d’appel.

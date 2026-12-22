@@ -5,7 +5,7 @@ author: "Aicha Salhi"
 summary: "Acte de naissance algérien, marocain, tunisien ou libanais : préparez une traduction fidèle pour vos démarches administratives en France."
 category: "État civil"
 tags: ["Acte de naissance", "État civil", "Traduction assermentée", "Arabe français"]
-imageUrl: ""
+imageUrl: "/images/blog/acte-naissance.jpg"
 ---
 
 L’acte de naissance est fréquemment demandé pour les démarches administratives en France : mariage, titre de séjour, demande de nationalité française, inscription ou mise à jour de documents d’état civil. Lorsqu’il est rédigé en arabe, l’administration destinataire peut exiger une traduction en français réalisée par un traducteur habilité.

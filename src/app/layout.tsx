@@ -13,6 +13,7 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://traductionenarabe.fr"),
   title: "Traduction en Arabe - Aicha Salhi",
   description: "Services de traduction professionnelle et certifiée à Dijon",
   icons: {

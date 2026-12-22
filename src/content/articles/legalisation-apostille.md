@@ -5,7 +5,7 @@ author: "Aicha Salhi"
 summary: "Comprendre la différence entre apostille et légalisation, savoir quelle autorité contacter et vérifier les formalités applicables aux documents internationaux."
 category: "International"
 tags: ["Légalisation", "Apostille", "Documents étrangers", "Traduction assermentée"]
-imageUrl: ""
+imageUrl: "/images/blog/legalisation-apostille.jpg"
 ---
 
 Lorsqu’un document public doit être présenté dans un autre pays, une traduction ne suffit pas toujours. L’administration étrangère peut également demander une formalité destinée à vérifier l’origine du document : **apostille** ou **légalisation**.

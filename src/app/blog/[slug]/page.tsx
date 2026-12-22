@@ -24,6 +24,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     }
 
     const url = `https://traductionenarabe.fr/blog/${article.slug}`;
+    const ogImageUrl = article.imageUrl
+        ? article.imageUrl.startsWith("http")
+            ? article.imageUrl.replace("https://www.traductionenarabe.fr", "https://traductionenarabe.fr")
+            : `https://traductionenarabe.fr${article.imageUrl.startsWith("/") ? "" : "/"}${article.imageUrl}`
+        : undefined;
 
     return {
         title: `${article.title} | Traduction en Arabe Aicha Salhi`,
@@ -34,10 +39,25 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
             description: article.summary,
             type: "article",
             url,
+            siteName: "Traduction en Arabe - Aicha Salhi",
+            locale: "fr_FR",
             publishedTime: article.date,
             authors: [article.author],
             tags: article.tags,
-            images: article.imageUrl ? [article.imageUrl] : [],
+            images: ogImageUrl
+                ? [
+                      {
+                          url: ogImageUrl,
+                          alt: article.title,
+                      },
+                  ]
+                : [],
+        },
+        twitter: {
+            card: "summary_large_image",
+            title: article.title,
+            description: article.summary,
+            images: ogImageUrl ? [ogImageUrl] : [],
         },
         alternates: {
             canonical: url,
@@ -54,6 +74,11 @@ export default async function Page({ params }: Props) {
     }
 
     const relatedArticles = getRelatedArticles(article.slug, 3);
+    const jsonLdImageUrl = article.imageUrl
+        ? article.imageUrl.startsWith("http")
+            ? article.imageUrl.replace("https://www.traductionenarabe.fr", "https://traductionenarabe.fr")
+            : `https://traductionenarabe.fr${article.imageUrl.startsWith("/") ? "" : "/"}${article.imageUrl}`
+        : undefined;
 
     const jsonLd = {
         "@context": "https://schema.org",
@@ -73,7 +98,7 @@ export default async function Page({ params }: Props) {
         },
         mainEntityOfPage: `https://traductionenarabe.fr/blog/${article.slug}`,
         keywords: article.tags?.join(", "),
-        ...(article.imageUrl ? { image: article.imageUrl } : {}),
+        ...(jsonLdImageUrl ? { image: jsonLdImageUrl } : {}),
     };
 
     return (

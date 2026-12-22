@@ -5,7 +5,7 @@ author: "Aicha Salhi"
 summary: "Diplômes, relevés de notes et attestations en arabe : quelles démarches prévoir pour une inscription, une demande ENIC-NARIC ou un projet professionnel en France ?"
 category: "Administratif"
 tags: ["Diplômes", "ENIC-NARIC", "Campus France", "Études en France", "Traduction arabe français"]
-imageUrl: ""
+imageUrl: "/images/blog/traduction-diplomes.jpg"
 ---
 
 Vous souhaitez poursuivre des études, faire reconnaître votre parcours ou présenter vos qualifications à un employeur en France ? Vos diplômes et relevés de notes rédigés en arabe peuvent être demandés dans le cadre de démarches universitaires ou professionnelles.

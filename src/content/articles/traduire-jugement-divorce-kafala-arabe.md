@@ -5,7 +5,7 @@ author: "Aicha Salhi"
 summary: "Jugement de divorce, décision relative à la garde ou acte de kafala en arabe : préparez les documents nécessaires à leur traduction et à leur présentation en France."
 category: "Juridique"
 tags: ["Jugement de divorce", "Kafala", "Documents judiciaires", "Traduction assermentée"]
-imageUrl: ""
+imageUrl: "/images/blog/jugement-divorce-kafala.jpg"
 ---
 
 Les décisions judiciaires et documents familiaux établis à l’étranger peuvent être nécessaires dans de nombreuses démarches en France : mise à jour de l’état civil, remariage, procédure devant un tribunal, dossier administratif ou démarches relatives à un enfant.
