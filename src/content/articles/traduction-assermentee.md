@@ -8,7 +8,7 @@ tags: ["Traduction", "Assermentation", "Légalisation"]
 imageUrl: ""
 ---
 
-## Qu'est-ce qu'une traduccertifiée par un traducteur tion asserentée ?
+## Qu'est-ce qu'une traduction certifiée par un traducteur asserentée ?
 
 La tcertifiée par un traducteur duction ssermentée, aussi appelée **traduction certifiée**, est une traduction réalisée par un **traducteur expert judiciaire**, qui a prêté serment devant une Cour d'appel. 
 
