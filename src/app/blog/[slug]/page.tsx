@@ -23,11 +23,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         };
     }
 
-    const url = `https://traductionenarabe.fr/blog/${article.slug}`;
+    const url = `https://www.traductionenarabe.fr/blog/${article.slug}`;
     const ogImageUrl = article.imageUrl
         ? article.imageUrl.startsWith("http")
-            ? article.imageUrl.replace("https://www.traductionenarabe.fr", "https://traductionenarabe.fr")
-            : `https://traductionenarabe.fr${article.imageUrl.startsWith("/") ? "" : "/"}${article.imageUrl}`
+            ? article.imageUrl.replace("https://traductionenarabe.fr", "https://www.traductionenarabe.fr")
+            : `https://www.traductionenarabe.fr${article.imageUrl.startsWith("/") ? "" : "/"}${article.imageUrl}`
         : undefined;
 
     return {
@@ -76,8 +76,8 @@ export default async function Page({ params }: Props) {
     const relatedArticles = getRelatedArticles(article.slug, 3);
     const jsonLdImageUrl = article.imageUrl
         ? article.imageUrl.startsWith("http")
-            ? article.imageUrl.replace("https://www.traductionenarabe.fr", "https://traductionenarabe.fr")
-            : `https://traductionenarabe.fr${article.imageUrl.startsWith("/") ? "" : "/"}${article.imageUrl}`
+            ? article.imageUrl.replace("https://traductionenarabe.fr", "https://www.traductionenarabe.fr")
+            : `https://www.traductionenarabe.fr${article.imageUrl.startsWith("/") ? "" : "/"}${article.imageUrl}`
         : undefined;
 
     const jsonLd = {
@@ -94,9 +94,9 @@ export default async function Page({ params }: Props) {
         publisher: {
             "@type": "Organization",
             name: "Traduction en Arabe - Aicha Salhi",
-            url: "https://traductionenarabe.fr",
+            url: "https://www.traductionenarabe.fr",
         },
-        mainEntityOfPage: `https://traductionenarabe.fr/blog/${article.slug}`,
+        mainEntityOfPage: `https://www.traductionenarabe.fr/blog/${article.slug}`,
         keywords: article.tags?.join(", "),
         ...(jsonLdImageUrl ? { image: jsonLdImageUrl } : {}),
     };
