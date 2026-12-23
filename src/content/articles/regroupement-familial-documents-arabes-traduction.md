@@ -5,7 +5,7 @@ author: "Aicha Salhi"
 summary: "Le dossier de regroupement familial peut comporter plusieurs actes d’état civil étrangers. Voici les points à vérifier avant de faire traduire vos documents en arabe."
 category: "Séjour en France"
 tags: ["regroupement familial", "OFII", "actes d'état civil", "Algérie", "traduction certifiée"]
-imageUrl: ""
+imageUrl: "/images/blog/regroupement-familial.jpg"
 ---
 
 # Regroupement familial : quels documents en arabe faire traduire ?

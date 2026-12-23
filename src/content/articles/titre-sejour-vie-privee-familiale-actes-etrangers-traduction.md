@@ -5,7 +5,7 @@ author: "Aicha Salhi"
 summary: "Pour certaines demandes de titre de séjour, les actes d’état civil établis à l’étranger doivent être présentés en français. Découvrez les points à contrôler avant le dépôt."
 category: "Séjour en France"
 tags: ["titre de séjour", "vie privée et familiale", "ANEF", "acte de naissance", "traduction certifiée"]
-imageUrl: ""
+imageUrl: "/images/blog/titre-sejour.jpg"
 ---
 
 # Titre de séjour vie privée et familiale : traduire les actes d’état civil étrangers

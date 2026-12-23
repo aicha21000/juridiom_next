@@ -5,7 +5,7 @@ author: "Aicha Salhi"
 summary: "Une décision rendue à l’étranger peut nécessiter une traduction pour être présentée en France. Comprenez la différence entre traduction, reconnaissance et exécution."
 category: "Droit international"
 tags: ["jugement étranger", "exécution en France", "justice", "traduction certifiée", "décision judiciaire"]
-imageUrl: ""
+imageUrl: "/images/blog/execution-jugement-etranger.jpg"
 ---
 
 # Faire exécuter un jugement étranger en France : quelle place pour la traduction ?
