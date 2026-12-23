@@ -47,7 +47,7 @@ export const DOCUMENT_TYPES: DocumentTypeOption[] = [
     category: "civil",
     description: "Certificat de mariage, transcription et démarches familiales",
     icon: "💍",
-    basePrice: 35,
+    basePrice: 30,
   },
   {
     id: "acte_deces",
@@ -133,7 +133,7 @@ export const DOCUMENT_TYPES: DocumentTypeOption[] = [
     category: "judiciaire",
     description: "Décision judiciaire, ordonnance, transcription de divorce",
     icon: "⚖️",
-    basePrice: 30,
+    basePrice: 25,
   },
   {
     id: "acte_divorce",
@@ -149,7 +149,7 @@ export const DOCUMENT_TYPES: DocumentTypeOption[] = [
     category: "administratif",
     description: "Attestation officielle délivrée par une administration ou autorité",
     icon: "📄",
-    basePrice: 35,
+    basePrice: 30,
   },
   {
     id: "certificat_residence",
