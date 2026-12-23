@@ -5,7 +5,7 @@ author: "Aicha Salhi"
 summary: "Dans une procédure internationale concernant un enfant, certains actes d’état civil et certaines décisions doivent être traduits. Les exigences dépendent du pays concerné et de la procédure."
 category: "Droit de la famille"
 tags: ["enlèvement international", "droit de visite", "enfant", "décision judiciaire", "traduction certifiée"]
-imageUrl: "/images/blog/enlevement-international.jpg"
+imageUrl: "/images/blog/enlevement-international-enfant-documents-traduction.jpg"
 ---
 
 # Enlèvement international d’enfant et droit de visite : traduire les documents utiles

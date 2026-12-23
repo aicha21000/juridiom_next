@@ -5,7 +5,7 @@ author: "Aicha Salhi"
 summary: "Pour utiliser un acte public français dans un autre pays de l’Union européenne, un formulaire multilingue peut parfois éviter une traduction. Voici les limites du dispositif."
 category: "Documents internationaux"
 tags: ["acte d'état civil", "Union européenne", "formulaire multilingue", "traduction", "documents français à l'étranger"]
-imageUrl: "/images/blog/acte-etat-civil-francais-ue.jpg"
+imageUrl: "/images/blog/actes-etat-civil-francais-ue-formulaire-multilingue.jpg"
 ---
 
 # Acte d’état civil français dans l’Union européenne : faut-il toujours une traduction ?

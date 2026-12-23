@@ -5,7 +5,7 @@ author: "Aicha Salhi"
 summary: "La nécessité d’une traduction certifiée en justice dépend du type de document et de la procédure. Découvrez pourquoi il faut vérifier les consignes de la juridiction."
 category: "Justice"
 tags: ["tribunal", "procédure judiciaire", "document en arabe", "pièce étrangère", "traduction certifiée"]
-imageUrl: "/images/blog/pieces-langue-etrangere.jpg"
+imageUrl: "/images/blog/pieces-langue-etrangere-procedure-judiciaire-france.jpg"
 ---
 
 # Document en arabe devant un tribunal français : une traduction certifiée est-elle obligatoire ?

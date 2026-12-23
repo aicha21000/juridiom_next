@@ -5,7 +5,7 @@ author: "Aicha Salhi"
 summary: "Actes de naissance, documents de filiation et décisions étrangères : quelles règles de traduction suivre pour une demande de certificat de nationalité française ?"
 category: "Nationalité française"
 tags: ["certificat de nationalité française", "CNF", "filiation", "acte étranger", "traduction certifiée"]
-imageUrl: "/images/blog/certificat-nationalite-francaise.jpg"
+imageUrl: "/images/blog/certificat-nationalite-francaise-documents-etrangers-traduction.jpg"
 ---
 
 # Certificat de nationalité française : traduire les documents étrangers du dossier

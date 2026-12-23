@@ -5,7 +5,7 @@ author: "Aicha Salhi"
 summary: "Certains documents publics délivrés dans un État membre peuvent circuler dans l’Union européenne avec un formulaire multilingue, sans traduction systématique."
 category: "Documents internationaux"
 tags: ["Union européenne", "document public étranger", "formulaire multilingue", "traduction certifiée"]
-imageUrl: "/images/blog/documents-union-europeenne.jpg"
+imageUrl: "/images/blog/traduction-documents-autorites-etrangeres-france-ue.jpg"
 ---
 
 # Présenter un document public étranger dans l’Union européenne : traduction et formulaire multilingue

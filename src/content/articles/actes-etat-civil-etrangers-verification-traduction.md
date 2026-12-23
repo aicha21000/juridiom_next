@@ -5,7 +5,7 @@ author: "Aicha Salhi"
 summary: "Avant de commander la traduction d’un acte étranger, contrôlez son intégralité, sa lisibilité, ses mentions et les formalités demandées par l’administration française."
 category: "État civil"
 tags: ["état civil", "acte étranger", "document original", "traduction certifiée", "administration française"]
-imageUrl: "/images/blog/acte-etat-civil-etranger.jpg"
+imageUrl: "/images/blog/actes-etat-civil-etrangers-verification-traduction.jpg"
 ---
 
 # Acte d’état civil étranger : que vérifier avant de le faire traduire ?

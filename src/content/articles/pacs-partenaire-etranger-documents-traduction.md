@@ -5,7 +5,7 @@ author: "Aicha Salhi"
 summary: "Vous souhaitez conclure un PACS avec un partenaire né à l’étranger ? Découvrez les documents d’état civil à préparer, les règles de traduction et les vérifications à effectuer avant le dépôt du dossier."
 category: "Démarches administratives"
 tags: ["PACS", "partenaire étranger", "acte de naissance", "traduction certifiée", "documents administratifs"]
-imageUrl: "/images/blog/pacs.jpg"
+imageUrl: "/images/blog/pacs-partenaire-etranger-documents-traduction.jpg"
 ---
 
 # PACS avec un partenaire étranger : quels documents faire traduire ?
